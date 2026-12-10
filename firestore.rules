@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    // 꽃밭: 누구나 보기, 내 꽃(내 uid 문서)만 쓰기/지우기
+    match /flowers/{id} {
+      allow read: if true;
+      allow create, update: if request.auth != null && request.auth.uid == id
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 200;
+      allow delete: if request.auth != null && request.auth.uid == id;
+    }
+    // 빛 보내기: 누구나 보기, 내 문서만 쓰기
+    match /lights/{id} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.uid == id;
+    }
+  }
+}
