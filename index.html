@@ -555,6 +555,7 @@ body:has(#ritSkip:not([hidden])) #chap{opacity:0!important;transition:opacity .2
       <div class="row" style="justify-content:flex-start;margin-top:22px"><button class="btn" id="toField">꽃밭으로 돌아가기</button><button class="btn" id="other">인생 회고도 걸어 보기</button></div>
     </div>
     <div class="ln" id="eFold"><div class="efold" aria-hidden="true"></div><p id="eFoldT"></p><p class="soft" id="eNext">다음에 오면, 다른 질문이 기다리고 있어요.</p></div>
+    <div class="ln" id="eGive"><p>누군가의 회고가 계속 이어지도록,<br>작은 빛을 보태 주세요.</p><a class="btn" id="giveBtn" href="https://qr.kakaopay.com/FdLXPRqKQ" target="_blank" rel="noopener">빛 하나 보태기</a><small>카카오페이로 연결돼요 · 금액은 자유롭게</small></div>
     <details class="ln" id="eMore">
       <summary>올해의 편지와 2027년에 가져갈 것</summary>
       <div id="eW" hidden>
@@ -748,6 +749,12 @@ body:has(#pchoice:not([hidden])) #hint{opacity:0!important;transition:none!impor
 @keyframes rushIn{to{opacity:1}}
 
 #toRes{animation-delay:.8s!important}
+
+#eGive{text-align:center;margin:8px auto 40px;padding:26px 20px 22px;max-width:360px;border-radius:24px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);transition-delay:2.6s}
+#eGive p{margin:0 0 16px;font-size:15.5px;line-height:1.65;color:#e9e6fb;word-break:keep-all}
+#epi #eGive .btn,#epi.th-dark #eGive .btn,#epi.th-year #eGive .btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;background:#ffe7a8!important;color:#2a2142!important;border:0!important;font-weight:700!important;box-shadow:0 0 24px rgba(255,220,150,.35)}
+#eGive .btn::before{content:"";width:8px;height:8px;border-radius:50%;background:#ff9a2e;box-shadow:0 0 8px 2px rgba(255,170,80,.8)}
+#eGive small{display:block;margin-top:12px;font-size:12.5px;color:#a9a6c8}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1076,7 +1083,7 @@ function epilogue(){
  if(photoURL){const ph=$('#ePhoto');ph.src=photoURL;ph.hidden=false;on('#ePhoto',300)}if(nm){$('#e1').textContent=nm+(TODAY?'님, 오늘 하루 수고했어요.':LIFE?'님, 다시 오늘이에요.':'님, 2027년의 첫 아침이에요.');$('#todayQ').textContent=nm+(TODAY?'님,\n내일은 어떤 하루를 보내고 싶나요?':LIFE?'님,\n오늘 하루를 어떻게 살아가고 싶나요?':'님,\n2027년에 꼭 이루고 싶은 소원은 무엇인가요?')}
  if(helpNote){$('#eCare').hidden=false;on('#eCare',4600);$('#eHelp').hidden=false}
  if(!TODAY&&!LIFE){const ti=$('#today');ti.placeholder='예: 건강하기, 혼자 여행 가기, 꾸준히 그림 그리기';if(ans.dream&&!ti.value){ti.value=String(ans.dream).slice(0,60);$('#todayQ').textContent=(nm?nm+'님,\n':'')+'그 소원,\n카드에 담아 둘까요?'}}
- {const f=$('#eFold');f.querySelector('.efold').innerHTML=$('#door h1.ori').innerHTML;$('#eFoldT').textContent=(TODAY?'오늘의':LIFE?'나의 인생':'2026년의')+' RECAP, 잘 접어 두었어요';f.classList.remove('on','fold');const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();f.classList.add('on');setTimeout(()=>f.classList.add('fold'),1400)}},{threshold:.6});setTimeout(()=>io.observe(f),5000)}
+ {const f=$('#eFold');f.querySelector('.efold').innerHTML=$('#door h1.ori').innerHTML;$('#eFoldT').textContent=(TODAY?'오늘의':LIFE?'나의 인생':'2026년의')+' RECAP, 잘 접어 두었어요';f.classList.remove('on','fold');const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){io.disconnect();f.classList.add('on');$('#eGive').classList.add('on');setTimeout(()=>f.classList.add('fold'),1400)}},{threshold:.6});setTimeout(()=>io.observe(f),5000)}
  let t=6200;on('#e1',900);on('#e2',3400);if(TODAY){saveTodayStar();$('#eSky').hidden=false;on('#eSky',3800);later(drawMySky,3900);later(revealType,7200)}else if(LIFE){on('#e3',t);t+=2800}else later(revealType,t);
  {const flush=ev=>{if(ev&&(ev.target.closest('button,input,textarea,label,a,summary')||(ev.target.closest('canvas')&&ev.target.closest('.ln.on'))))return;EQ.sort((a,b)=>a[0]-b[0]).forEach(([,h,fn])=>{if(!fn.ran){clearTimeout(h);fn.ran=1;fn()}});EQ.length=0};$('#epi').addEventListener('pointerdown',flush)}
  {const T=resultT();{const ps=T.cn.split(' '),kw=ps.pop(),pre=ps.length?ps.join(' ')+' ':'',esc=x=>x.replace(/</g,'&lt;'),hl='<span style="color:'+T.c+'">'+esc(kw)+'</span>';$('#tName').innerHTML=TODAY?'오늘은 '+esc(pre)+hl+'의 하루였어요':LIFE?'당신은 '+esc(pre)+hl+'였습니다':'나의 2026년은 '+esc(pre)+hl+'이었습니다'}$('#tTag').textContent=T.tag;$('#tDesc').textContent=T.desc;$('#tQuote').textContent=TODAY?(ans.moment?'오늘 좋았던 순간, “'+cut(ans.moment,22)+'”.':''):LIFE?soulQuote(soulKey()):yearQuote(seasonKey());$('#tQuote').hidden=!$('#tQuote').textContent;$('#tTip').textContent=T.tip;t+=2600}
