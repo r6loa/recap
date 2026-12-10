@@ -340,7 +340,7 @@ body:has(#ritSkip:not([hidden])) #chap{opacity:0!important;transition:opacity .2
 #wake,#join{justify-self:center}
 </style>
 <div id="plaza" hidden>
-  <div id="read"><div id="rwho"></div><div id="rtxt"></div><div class="row" style="justify-content:flex-start;margin-top:0"><button class="btn" id="light">빛 보내기</button><button class="btn ghost" id="reap" hidden>내 꽃 거두기</button><button class="btn ghost" id="hideF" hidden>이 꽃 숨기기</button></div></div>
+  <div id="read"><div id="rbar"><span id="rgrip" aria-hidden="true"></span><div id="rwho"></div><button id="rmin" type="button" aria-label="꽃 글 접기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div id="rtxt"></div><div class="row" style="justify-content:flex-start;margin-top:0"><button class="btn" id="light">빛 보내기</button><button class="btn ghost" id="reap" hidden>내 꽃 거두기</button><button class="btn ghost" id="hideF" hidden>이 꽃 숨기기</button></div></div>
   <div id="ptip"><span id="ptipMode">빛이 스스로 꽃을 하나씩 찾아가요. 꽃을 누르면 그 꽃으로 날아가요.</span><br>예시 꽃(시안용)과 실제로 다녀간 사람들의 꽃이 함께 피어 있어요. 한 사람당 한 송이예요.</div>
   <p id="legend"><i style="background:#3f9dff"></i>오늘 <i style="background:#ff9a2e"></i>2026년 <i style="background:#a95cff"></i>인생</p>
   <button class="btn main" id="join" hidden>나도 걸어 보기</button>
@@ -755,6 +755,18 @@ body:has(#pchoice:not([hidden])) #hint{opacity:0!important;transition:none!impor
 #epi #eGive .btn,#epi.th-dark #eGive .btn,#epi.th-year #eGive .btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;background:#ffe7a8!important;color:#2a2142!important;border:0!important;font-weight:700!important;box-shadow:0 0 24px rgba(255,220,150,.35)}
 #eGive .btn::before{content:"";width:8px;height:8px;border-radius:50%;background:#ff9a2e;box-shadow:0 0 8px 2px rgba(255,170,80,.8)}
 #eGive small{display:block;margin-top:12px;font-size:12.5px;color:#a9a6c8}
+
+/* flower panel: fold down / swipe */
+#read{touch-action:pan-x;transition:opacity .4s,transform .35s cubic-bezier(.2,.8,.2,1),max-height .35s;max-height:60vh;overflow:hidden}
+#rbar{display:flex;align-items:center;gap:10px;position:relative;padding-top:6px}
+#rgrip{position:absolute;left:50%;top:-10px;width:40px;height:4px;margin-left:-20px;border-radius:4px;background:rgba(255,255,255,.28)}
+#rbar #rwho{flex:1;min-width:0;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rmin{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#eef;cursor:pointer;padding:0}
+#rmin svg{width:18px;height:18px;transition:transform .3s}
+#read.min{padding-top:12px!important;padding-bottom:12px!important;cursor:pointer}
+#read.min #rtxt,#read.min .row{display:none!important}
+#read.min #rmin svg{transform:rotate(180deg)}
+#read #rtxt{margin-top:10px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -1026,7 +1038,9 @@ function enterPlaza(v){
  me.position.set(0,1.6,30);meY=1.6;yaw=Math.PI;cam.position.set(0,3.6,36);look.set(0,1.4,26);tgt=null;seen.clear();
  scKey='plaza';envSet(SC.plaza);ambience(true,.02);return null}
 function leavePlaza(){PZ.visible=false;world.visible=true;orb.visible=true;moon.visible=halo.visible=!LIFE;if(SPACE)SPACE.visible=LIFE;near=null;showRead(null)}
-function showRead(b){const r=$('#read');if(!b){r.classList.remove('on');return}if(b.userData.id&&sentTo.has(b.userData.id))b.userData.lit=true;$('#rwho').textContent=b.userData.mine?(b.userData.local?'나의 꽃 · 이 기기에서만 보여요':('나의 꽃'+(lightsIn&&!b.userData.local?' · 받은 빛 '+lightsIn:''))):(FKN[b.userData.k]?FKN[b.userData.k]+' · ':'')+(b.userData.sample?'예시 문장':'먼저 다녀간 누군가의 꽃');$('#reap').hidden=!b.userData.mine;$('#hideF').hidden=!!(b.userData.mine||b.userData.sample||!b.userData.id);$('#rtxt').textContent=b.userData.msg;const l=$('#light');l.textContent=b.userData.lit?'빛을 보냈어요':'빛 보내기';l.disabled=!!b.userData.lit;r.classList.add('on');tone(1175,1.2,{vol:.025})}
+let readMin=false;function setReadMin(v){readMin=v;const r=$('#read');r.classList.toggle('min',v);$('#rmin').setAttribute('aria-label',v?'꽃 글 펼치기':'꽃 글 접기')}
+function showRead(b){const r=$('#read');if(!b){r.classList.remove('on');return}r.classList.toggle('min',readMin);if(b.userData.id&&sentTo.has(b.userData.id))b.userData.lit=true;$('#rwho').textContent=b.userData.mine?(b.userData.local?'나의 꽃 · 이 기기에서만 보여요':('나의 꽃'+(lightsIn&&!b.userData.local?' · 받은 빛 '+lightsIn:''))):(FKN[b.userData.k]?FKN[b.userData.k]+' · ':'')+(b.userData.sample?'예시 문장':'먼저 다녀간 누군가의 꽃');$('#reap').hidden=!b.userData.mine;$('#hideF').hidden=!!(b.userData.mine||b.userData.sample||!b.userData.id);$('#rtxt').textContent=b.userData.msg;const l=$('#light');l.textContent=b.userData.lit?'빛을 보냈어요':'빛 보내기';l.disabled=!!b.userData.lit;r.classList.add('on');tone(1175,1.2,{vol:.025})}
+{const R=$('#read');let y0=null,swT=0;$('#rmin').onclick=e=>{e.stopPropagation();setReadMin(!readMin)};R.addEventListener('click',e=>{if(performance.now()-swT<400)return;if(readMin&&!e.target.closest('button'))setReadMin(false)});R.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;y0=e.clientY});addEventListener('pointerup',e=>{if(y0==null)return;const dy=e.clientY-y0;y0=null;if(dy>34&&!readMin){setReadMin(true);swT=performance.now()}else if(dy<-34&&readMin){setReadMin(false);swT=performance.now()}});R.addEventListener('pointercancel',()=>{y0=null})}
 $('#hideF').onclick=()=>{const b=near;if(!b||!b.userData.id)return;hiddenF.add(b.userData.id);try{localStorage.setItem(HIDK,JSON.stringify([...hiddenF].slice(-500)))}catch(e){}shared.delete(b.userData.id);PZ.remove(b,b.userData.gl);const i=bf.indexOf(b);if(i>=0)bf.splice(i,1);near=null;showRead(null)};
 $('#toRes').onclick=()=>{if($('#toRes').hidden||skipEnd)return;skipEnd=true;$('#toRes').hidden=true;cap.classList.remove('on');hint.classList.remove('on');if(tapRes){const r=tapRes;tapRes=null;r()}if(!$('#ritSkip').hidden)$('#ritSkip').click()};
 $('#rush').onclick=()=>{if(phase==='path'){rush=true;$('#rush').hidden=true}};
@@ -1110,7 +1124,7 @@ const gl=$('#gl');
 addEventListener('pointermove',e=>{px=e.clientX/innerWidth*2-1;py=e.clientY/innerHeight*2-1});
 const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
 gl.addEventListener('pointerdown',e=>{px=e.clientX/innerWidth*2-1;py=e.clientY/innerHeight*2-1;
- if((phase==='plaza'||phase==='lobby')&&bf.length){mv.set(px,-py);ray.setFromCamera(mv,cam);ray.camera=cam;const hit=ray.intersectObjects(bf,false)[0];if(hit){tgt=hit.object;tWait=0;holding=false;tone(880,.6,{vol:.03});return}}
+ if((phase==='plaza'||phase==='lobby')&&bf.length){mv.set(px,-py);ray.setFromCamera(mv,cam);ray.camera=cam;const hit=ray.intersectObjects(bf,false)[0];if(hit){tgt=hit.object;if(readMin)setReadMin(false);tWait=0;holding=false;tone(880,.6,{vol:.03});return}}
  holding=true});
 addEventListener('pointerup',()=>holding=false);addEventListener('pointercancel',()=>holding=false);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(['act1','funeral','act2','path','station','into'].includes(phase)&&!paused)setPause(true)}else if(AC&&AC.state!=='running'&&!paused)AC.resume()});
